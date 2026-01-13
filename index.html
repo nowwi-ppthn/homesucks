@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>HomeSucks</title>
+    <style>
+        /* ESTILO GENERAL */
+        body { background-color: #333; font-family: "Courier New", monospace; display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .container { background-color: #efefef; width: 650px; border: 2px solid #000; padding: 20px; text-align: center; }
+        
+        /* TÍTULO */
+        #page-title { font-size: 1.2em; margin-bottom: 15px; text-transform: uppercase; font-weight: bold; }
+
+        /* PANEL DE IMAGEN */
+        .comic-panel { width: 650px; height: 450px; background-color: #fff; border: 1px solid #000; margin: 0 auto; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .comic-panel img { max-width: 100%; max-height: 100%; }
+
+        /* DESCRIPCIÓN (COMANDO) */
+        .command-text { text-align: left; margin: 20px 0; font-size: 14px; font-weight: bold; color: #000; min-height: 1em; }
+
+        /* BOTÓN SIGUIENTE (ESTILO HOMESTUCK) */
+        .next-link { font-size: 1.5em; font-weight: bold; color: #0000EE; text-decoration: none; cursor: pointer; margin-left: 5px; display: inline-block; }
+        .next-link:hover { text-decoration: underline; color: #0000EE; }
+        
+        /* BOTÓN GO BACK */
+        .back-link { font-size: 0.8em; color: #666; text-decoration: underline; cursor: pointer; display: block; margin-top: 15px; text-align: left; }
+
+        /* DIÁLOGO (DIALOGUE) */
+        .pesterlog-container { text-align: left; margin-top: 10px; border: 1px solid #999; display: none; }
+        .pesterlog-button { background-color: #ccc; padding: 5px; cursor: pointer; font-weight: bold; width: 100%; border: none; font-family: "Courier New", monospace; }
+        #log-content { display: none; background-color: #fff; padding: 15px; border-top: 1px solid #999; font-weight: bold; }
+        
+        /* COLORES PERSONAJES */
+        .eb { color: #99004d; }
+
+        /* NOTICIAS */
+        .news { margin-top: 30px; text-align: left; border-top: 2px double #000; padding-top: 10px; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="page-title">Loading...</div>
+
+        <div class="comic-panel">
+            <img id="main-img" src="" alt="Panel">
+        </div>
+
+        <div class="command-text">
+            <span id="page-desc"></span>
+        </div>
+
+        <div id="next-container" style="text-align: left; margin-top: 20px;">
+            <span style="font-weight: bold; font-size: 1.5em; color: #000;">></span> 
+            <span class="next-link" onclick="nextPage()">==></span>
+        </div>
+
+        <span id="back-btn" class="back-link" onclick="prevPage()">go back</span>
+
+        <div style="margin-top: 20px; border-top: 1px dashed #999; padding-top: 10px; text-align: left;">
+            <label style="font-size: 0.7em; color: #666; font-weight: bold;">Jump to:</label><br>
+            <select id="page-selector" onchange="jumpToPage(this.value)" style="font-family: 'Courier New', monospace; font-size: 0.8em; margin-top: 5px;">
+            </select>
+        </div>
+
+        <div id="dialogue-container" class="pesterlog-container">
+            <button class="pesterlog-button" onclick="toggleLog()">DIALOGUE</button>
+            <div id="log-content"></div>
+        </div>
+
+        <div class="news">
+            <p style="color:red; font-weight:bold; margin:0;">LATEST NEWS:</p>
+            <p>12/01/26: Haiii, this my first time developing a page and updating a comic, hope you like it!!!</p>
+            <p>13/01/26: Im trying to add new things, i think this will take a lot of time.....</p>
+        </div>
+    </div>
+
+    <script>
+        // VARIABLE "PAGES" (AQUÍ SUBES TUS ACTUALIZACIONES)
+        const pages = [
+            {
+                title: "HomeSucks",
+                image: "https://media.discordapp.net/attachments/1415426785134383185/1460399868051718276/page_1.png?ex=6966c6dd&is=6965755d&hm=c3ff0f235535b8fa58b738196175909de5821bbd19402101eeb4cc1dc1c52688&=&format=webp&quality=lossless", 
+                desc: "Somewhere, in another universe...", 
+                dialogue: "<span class='eb'>EB: ¡Hola!</span>",
+                date: "12/01/26",
+                showDialogue: false
+            },
+            {
+                title: "==>",
+                image: "https://media.discordapp.net/attachments/1415426785134383185/1460414798998143007/page_2.png?ex=6966d4c5&is=69658345&hm=46d008db7fa2ef9edcc8650d56239aa3988d7e36b84bd11a3f4f57d21f1490ce&=&format=webp&quality=lossless", 
+                desc: "Maybe, another time-line.", 
+                dialogue: "<span class='eb'>EB: ¡Hola!</span>",
+                date: "13/01/26",
+                showDialogue: false
+            },
+
+        ];
+
+
+
+let currentIndex = 0;
+
+        function render() {
+            const p = pages[currentIndex];
+
+            // Cargar contenido básico
+            document.getElementById('page-title').innerText = p.title;
+            document.getElementById('main-img').src = p.image;
+            document.getElementById('page-desc').innerHTML = p.desc;
+            
+            // Diálogo
+            const diagContainer = document.getElementById('dialogue-container');
+            if (p.showDialogue) {
+                diagContainer.style.display = "block";
+                document.getElementById('log-content').innerHTML = p.dialogue;
+            } else {
+                diagContainer.style.display = "none";
+            }
+            document.getElementById('log-content').style.display = "none"; 
+
+            // Lógica de botón SIGUIENTE (Ocultar al final)
+            const nContainer = document.getElementById('next-container');
+            if (currentIndex === pages.length - 1) {
+                nContainer.style.display = "none";
+            } else {
+                nContainer.style.display = "block";
+            }
+
+            // Lógica de botón ATRÁS (Ocultar en pág 0)
+            const bBtn = document.getElementById('back-btn');
+            bBtn.style.display = (currentIndex === 0) ? "none" : "block";
+
+            // Actualizar Selector de Páginas
+            const selector = document.getElementById('page-selector');
+            selector.innerHTML = ""; 
+            pages.forEach((page, index) => {
+                let option = document.createElement("option");
+                option.value = index;
+                option.text = `Page ${index + 1} (${page.date || 'S/F'})`;
+                if (index === currentIndex) option.selected = true;
+                selector.add(option);
+            });
+        }
+
+        function nextPage() {
+            if (currentIndex < pages.length - 1) {
+                currentIndex++;
+                render();
+            }
+        }
+
+        function prevPage() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                render();
+            }
+        }
+
+        function jumpToPage(index) {
+            currentIndex = parseInt(index);
+            render();
+        }
+
+        function toggleLog() {
+            const log = document.getElementById('log-content');
+            log.style.display = (log.style.display === "block") ? "none" : "block";
+        }
+
+        // Iniciar
+        render();
+
+    // Escuchar cuando el usuario presiona una tecla
+document.addEventListener('keydown', function(event) {
+    if (event.key === "ArrowRight") {
+        // Si presiona flecha derecha, va adelante
+        nextPage();
+    } else if (event.key === "ArrowLeft") {
+        // Si presiona flecha izquierda, va atrás
+        prevPage();
+    }
+});
+    
+    </script>
+</body>
+</html>
